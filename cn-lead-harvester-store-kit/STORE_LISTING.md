@@ -197,3 +197,6 @@
 3. 使用文首的项目、支持与隐私链接。第 1 节为展示文案，第 2–5 节为用途、权限、远程代码和数据披露参考，第 6 节为审核步骤。按实际使用的数据核对问卷后提交。
 4. 使用源码目录下的 icons/icon128.png，上传截图并预览。规格参考 [Chrome](https://developer.chrome.com/docs/webstore/cws-dashboard-listing) 和 [Edge](https://learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/publish/publish-extension)。
 
+
+## 10. 已备好的素材
+使用 [商店图标](../cn-lead-harvester/icons/icon128.png) 和三张 1280×800 PNG，按顺序上传 [线索列表](screenshots/01-leads.png)、[模拟 AI 结果](screenshots/02-ai.png)、[数据授权](screenshots/03-consent.png)。截图来自 Edge 扩展页面，使用模拟数据与模拟接口。

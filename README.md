@@ -25,3 +25,8 @@ Chrome / Edge Manifest V3 扩展。整理当前网页公开信息，导出 CSV�
 ## 许可与致谢
 
 基于 [b2b-lead-scraper](https://github.com/jeremymartinezq/B2B-Lead-Scraper) 改造，保留 [MIT License](LICENSE) 和 Copyright (c) 2024 B2B Lead Scraper。
+
+## 商店截图与图标
+[Edge 模拟数据截图（1280×800）](cn-lead-harvester-store-kit/screenshots/) 依次展示线索列表、模拟 AI 结果和授权说明。截图不进入上传包。
+
+图标使用 Bootstrap Icons 1.13.2 的 journal-text，见 [MIT 许可](cn-lead-harvester/LICENSE-BOOTSTRAP-ICONS.txt)。v2.2.0 修订版上传包 SHA-256 为 `52343e9a4627d584dc4fcd95f3435d82babee14cce7b60674ff35d1c61b50d33`。
