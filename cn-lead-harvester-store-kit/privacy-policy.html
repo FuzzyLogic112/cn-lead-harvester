@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>隐私政策 / Privacy Policy — 网页信息整理与 AI 笔记侧边栏</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --text: #1c2430;
+      --text-secondary: #4b5768;
+      --muted: #7b8698;
+      --border: #e3e8f0;
+      --primary: #2563eb;
+      --primary-soft: #e8f0fe;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 64px; }
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 26px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(20, 30, 50, 0.06), 0 6px 20px rgba(20, 30, 50, 0.04);
+    }
+    .hero h1 { font-size: 24px; line-height: 1.35; margin: 0 0 6px; }
+    .hero .sub { color: var(--text-secondary); font-size: 14px; margin: 0; }
+    .meta { margin-top: 12px; font-size: 13px; color: var(--muted); }
+    .meta span { display: inline-block; margin-right: 16px; }
+    nav.toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    nav.toc strong { display: block; margin-bottom: 4px; }
+    nav.toc a { color: var(--primary); text-decoration: none; margin-right: 14px; white-space: nowrap; }
+    nav.toc a:hover { text-decoration: underline; }
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(20, 30, 50, 0.05);
+    }
+    section.card h2 { font-size: 19px; margin: 0 0 10px; line-height: 1.4; }
+    section.card h3 { font-size: 16px; margin: 18px 0 6px; }
+    section.card p { margin: 8px 0; color: var(--text-secondary); }
+    section.card ul, section.card ol { margin: 8px 0; padding-left: 22px; color: var(--text-secondary); }
+    section.card li { margin: 5px 0; }
+    .en { color: var(--text-secondary); }
+    .en h2 { color: var(--text); }
+    .divider { border: none; border-top: 1px dashed var(--border); margin: 18px 0; }
+    .badge {
+      display: inline-block; font-size: 12px; font-weight: 700;
+      color: var(--primary); background: var(--primary-soft);
+      border-radius: 6px; padding: 2px 8px; margin-bottom: 8px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      background: #eef2f8;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #1c2430;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #f0f3f9; font-weight: 700; color: var(--text); }
+    td { color: var(--text-secondary); }
+    footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 24px; }
+    a { color: var(--primary); }
+    .lang-sep {
+      text-align: center; color: var(--muted); font-size: 13px; letter-spacing: 2px;
+      margin: 28px 0 16px;
+    }
+    @media (max-width: 560px) {
+      .wrap { padding: 16px 12px 48px; }
+      header.hero, section.card { padding: 18px 16px; }
+      .hero h1 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="badge">中文 · English below</div>
+      <h1>隐私政策 · Privacy Policy</h1>
+      <p class="sub">适用扩展：<strong>网页信息整理与 AI 笔记侧边栏</strong>（Chrome Web Store &amp; Microsoft Edge Add-ons，v2.2.0 及以后版本）<br>
+      <span class="en">Extension: <strong>Web Page Info Organizer &amp; AI Notes Side Panel</strong> (Chrome Web Store &amp; Microsoft Edge Add-ons, v2.2.0+)</span></p>
+      <div class="meta">
+        <span><strong>生效日期 / Effective date:</strong> 2026-12-20</span>
+        <span><strong>最后更新 / Last updated:</strong> 2026-12-20</span>
+      </div>
+    </header>
+
+    <nav class="toc">
+      <strong>目录 / Contents</strong>
+      <a href="#cn-overview">中文隐私政策</a>
+      <a href="#cn-data">处理的数据</a>
+      <a href="#cn-consent">同意与撤回</a>
+      <a href="#cn-permissions">权限说明</a>
+      <a href="#en-overview">English Privacy Policy</a>
+      <a href="#contact">联系我们 / Contact</a>
+    </nav>
+
+    <!-- ============================ 中文 ============================ -->
+    <section class="card" id="cn-overview">
+      <h2>一、概述</h2>
+      <p>本扩展是一款<strong>网页公开信息整理与 AI 辅助笔记侧边栏</strong>。它只在你主动操作时，读取你当前正在浏览的网页中公开可见的文字与联系方式，并将其整理为你本机的笔记（线索）；你也可以选择把整理结果发送给你自己配置的 AI 接口做结构化提炼与文案生成，或发送到你自己的飞书 Webhook。</p>
+      <p><strong>我们不运营任何收集你数据的服务器。</strong>扩展开发者不会收到、查看、出售或共享你的网页内容、个人简介或 API Key。扩展没有广告 SDK、统计 SDK 或远程代码。</p>
+    </section>
+
+    <section class="card" id="cn-data">
+      <h2>二、我们处理哪些数据、用来做什么</h2>
+      <table>
+        <thead>
+          <tr><th>数据类别</th><th>具体内容</th><th>何时处理</th><th>存储位置与保留</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>网页公开信息</td>
+            <td>你点击「采集当前页」的当前网页标题、网址、发布时间、页面公开正文摘录（最多 6000 字），以及页面中出现的邮箱、电话、微信号等联系方式</td>
+            <td>仅在你点击「采集当前页」，或事先对<strong>该具体站点</strong>明确授权自动采集之后</td>
+            <td>仅保存在你本机的 <code>chrome.storage.local</code>（最多约 2000 条）；你可随时删除单条或清空全部</td>
+          </tr>
+          <tr>
+            <td>你填写的个人简介 / 技能背景</td>
+            <td>你在「设置」中主动填写的文字，例如技能、接单方向或公司产品介绍</td>
+            <td>仅在你主动填写并保存后</td>
+            <td>仅保存在你本机的 <code>chrome.storage.local</code></td>
+          </tr>
+          <tr>
+            <td>AI 服务配置与 API Key</td>
+            <td>你选择的 AI 服务商、模型名称、自定义 Base URL、你本人的 API Key</td>
+            <td>仅在你主动填写并保存后</td>
+            <td>仅保存在你本机的 <code>chrome.storage.local</code>；<strong>绝不会发送给扩展开发者</strong></td>
+          </tr>
+          <tr>
+            <td>飞书 Webhook 配置</td>
+            <td>你填写的飞书群机器人 / 多维表格 Webhook 地址</td>
+            <td>仅在你主动填写并保存后</td>
+            <td>仅保存在你本机的 <code>chrome.storage.local</code></td>
+          </tr>
+          <tr>
+            <td>扩展设置</td>
+            <td>清洗模式、深色模式、去重、已授权自动采集的站点、数据发送同意记录（时间戳）</td>
+            <td>仅在你操作设置时</td>
+            <td>仅保存在你本机的 <code>chrome.storage.local</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>数据何时会离开你的设备？</h3>
+      <ul>
+        <li><strong>AI 清洗 / 测试连接：</strong>只有在你点击「增量清洗」「清洗此条」「重新清洗此条」或「测试连接」之后，扩展才会把「被处理的线索内容（标题、网址、正文摘录、已提取的联系方式、你填写的个人简介）」发送到<strong>你自己配置的 AI 服务商接口</strong>（DeepSeek、Google Gemini，或你填写的 OpenAI 兼容 Base URL）。</li>
+        <li><strong>飞书推送：</strong>只有在你点击「推送到飞书」之后，扩展才会把已清洗的线索数据发送到<strong>你自己填写的飞书 Webhook 地址</strong>。</li>
+        <li>除此之外，扩展不会向任何其他服务器发送数据；也不会读取或发送你的浏览历史、其他未采集的标签页、密码、Cookie 或其他网站的数据。</li>
+      </ul>
+
+      <h3>第三方服务</h3>
+      <p>当你使用 AI 清洗或飞书推送时，对应数据的处理还受你所用服务商的隐私政策约束（例如 DeepSeek、Google Gemini、你自选的 OpenAI 兼容服务商、飞书 / 字节跳动）。请只填写你信任的接口地址与 Webhook。</p>
+
+      <h3>我们不会做的事</h3>
+      <ul>
+        <li>不会把数据出售、出租或转让给广告商、数据经纪商或任何第三方；</li>
+        <li>不会把数据用于与「网页信息整理与 AI 笔记」无关的目的；</li>
+        <li>不会用于判断信用度、贷款资格或进行歧视性定价；</li>
+        <li>不会收集与扩展核心功能无关的个人信息。</li>
+      </ul>
+    </section>
+
+    <section class="card" id="cn-consent">
+      <h2>三、明确同意与撤回</h2>
+      <p>首次打开侧边栏时，扩展会显示一份<strong>不可绕过的数据发送说明</strong>，逐项说明「发送什么、发送到哪里、API Key 如何保存」。只有在你勾选确认并点击「同意并继续」后（记录为 <code>settings.dataConsentAccepted = true</code>），AI 清洗、测试连接与飞书推送才会启用。未同意前，扩展仍可在本机完成采集、导出 CSV 与复制联系方式。</p>
+      <p>你可以随时在「设置 → 数据与隐私」中点击「撤回同意」；撤回后上述对外发送功能立即停用，需要再次明确同意才会重新启用。</p>
+      <p><strong>数据导出与删除：</strong>你可以随时在「导出 / 同步」中导出 CSV（数据只写到你自己选择的下载位置），或在「设置 → 数据管理」中删除单条线索或清空全部线索；在浏览器中卸载扩展会一并删除本机 <code>chrome.storage.local</code> 里的全部扩展数据。</p>
+    </section>
+
+    <section class="card" id="cn-permissions">
+      <h2>四、权限说明（权限最小化）</h2>
+      <table>
+        <thead><tr><th>权限</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td><code>storage</code></td><td>在本机保存线索、设置、同意记录与你填写的 API Key。</td></tr>
+          <tr><td><code>activeTab</code></td><td>当你点击扩展图标或「采集当前页」时，临时访问当前标签页，读取你要求整理的页面公开文字。不会常驻访问其他网站。</td></tr>
+          <tr><td><code>sidePanel</code></td><td>在浏览器右侧以侧边栏显示扩展主界面。</td></tr>
+          <tr><td><code>scripting</code></td><td>在你点击「采集当前页」或授权某站点自动采集后，向该页面注入扩展内置的采集脚本（不加载任何远程代码）。</td></tr>
+          <tr><td><code>host_permissions</code>：仅 <code>https://api.deepseek.com/*</code>、<code>https://generativelanguage.googleapis.com/*</code>、<code>https://open.feishu.cn/*</code></td><td>仅用于你在界面上主动发起时，调用 DeepSeek / Gemini 的默认接口或飞书默认 Webhook。</td></tr>
+          <tr><td><code>optional_host_permissions</code>：<code>https://*/*</code>、<code>http://*/*</code></td><td><strong>仅在运行时按单个站点申请</strong>：① 你填写了其他域名的 OpenAI 兼容 Base URL 或飞书 Webhook 时，只申请该接口域名；② 你主动点击「允许当前站点自动采集」或开启某站点自动采集时，只申请该站点 origin。你拒绝授权时相关功能不会运行。</td></tr>
+        </tbody>
+      </table>
+      <p>本扩展不申请 <code>tabs</code>、<code>cookies</code>、<code>history</code>、<code>webRequest</code>、<code>downloads</code> 等与核心功能无关的权限，也不使用任何远程代码；所有脚本都打包在扩展安装包内。</p>
+    </section>
+
+    <div class="lang-sep">— English Version —</div>
+
+    <!-- ============================ English ============================ -->
+    <section class="card en" id="en-overview">
+      <h2>Privacy Policy (English)</h2>
+      <p><strong>Effective date:</strong> December 20, 2026. This Privacy Policy applies to the browser extension <strong>Web Page Info Organizer &amp; AI Notes Side Panel</strong> (v2.2.0 and later) distributed via the Chrome Web Store and Microsoft Edge Add-ons.</p>
+      <p>The extension is a single-purpose side-panel tool that helps you organize publicly visible text and contact details from the web page you are viewing into local notes, and optionally sends that content to an AI endpoint or Feishu webhook <strong>that you configure yourself</strong>. <strong>We do not operate any server that collects your data.</strong> The developer never receives, views, sells, or shares your page content, profile text, or API keys. There are no analytics, advertising SDKs, or remote code in the extension.</p>
+
+      <h3>What data is processed and when</h3>
+      <ul>
+        <li><strong>Public web page content:</strong> the title, URL, publish time, public body text excerpt (up to 6,000 characters) and contact details (email addresses, phone numbers, WeChat IDs) found on the page. It is read only when you click “采集当前页” (Collect current page), or after you explicitly grant auto-collect permission for that specific site.</li>
+        <li><strong>Profile / background text:</strong> the bio or business description you voluntarily type in Settings, used solely to score and draft AI notes.</li>
+        <li><strong>AI settings and API key:</strong> your chosen provider, model, custom Base URL and your own API key. Stored locally in <code>chrome.storage.local</code> on your device and never sent to the developer.</li>
+        <li><strong>Feishu webhook URL, extension settings and consent record</strong> (including a timestamp when you accept the data-sharing disclosure).</li>
+      </ul>
+      <p>All of the above is stored only on your device in <code>chrome.storage.local</code>. Collected leads are capped at about 2,000 entries; you can delete a single item or clear all data at any time.</p>
+
+      <h3>When data leaves your device</h3>
+      <ul>
+        <li><strong>AI cleaning and “Test connection”:</strong> only after you click those buttons, the extension sends the selected lead content (title, URL, excerpt, extracted contact details, and the profile text you entered) to the AI endpoint you configured — DeepSeek, Google Gemini, or a custom OpenAI-compatible Base URL.</li>
+        <li><strong>Feishu push:</strong> only after you click “推送到飞书” (Push to Feishu), the extension sends the cleaned lead data to the Feishu webhook URL you entered.</li>
+        <li>No data is sent anywhere else, and the extension does not read or transmit your browsing history, other uncollected tabs, passwords, cookies, or other sites’ data.</li>
+      </ul>
+      <p>When you use an AI provider or Feishu, the processing of that data is also governed by that provider’s own privacy policy. Only configure endpoints and webhooks you trust.</p>
+
+      <h3>What we do not do</h3>
+      <ul>
+        <li>We do not sell, rent, or transfer your data to advertisers, data brokers, or any third party.</li>
+        <li>We do not use or transfer your data for purposes unrelated to the extension’s single purpose.</li>
+        <li>We do not use or transfer your data to determine creditworthiness or for lending purposes.</li>
+        <li>We do not collect personal information unrelated to the extension’s core functionality.</li>
+      </ul>
+
+      <h3>Affirmative consent and withdrawal</h3>
+      <p>On first use, the side panel shows a non-dismissible disclosure explaining (a) what is sent, (b) where it is sent, and (c) that API keys are stored locally and never sent to the developer. Nothing is sent to external AI APIs or Feishu webhooks until you tick the confirmation checkbox and click “同意并继续” (Agree and continue), which is persisted as <code>settings.dataConsentAccepted = true</code>. Local collection, CSV export, and copy functions remain available without consent.</p>
+      <p>You can <strong>withdraw your consent</strong> at any time in Settings → “数据与隐私” (Data &amp; Privacy) → “撤回同意” (Withdraw consent). External sending is disabled immediately. You can export your data to CSV, delete individual leads or clear all data in Settings, and uninstalling the extension removes all data from <code>chrome.storage.local</code>.</p>
+
+      <h3>Permissions (least privilege)</h3>
+      <table>
+        <thead><tr><th>Permission</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>storage</code></td><td>Stores leads, settings, consent record and your API keys locally on your device.</td></tr>
+          <tr><td><code>activeTab</code></td><td>Temporary access to the current tab only when you invoke the extension (click the action icon or “Collect current page”) so it can read the public page text you asked to organize.</td></tr>
+          <tr><td><code>sidePanel</code></td><td>Displays the extension’s main interface in the browser side panel.</td></tr>
+          <tr><td><code>scripting</code></td><td>Injects the extension’s own bundled extraction script (no remote code) into the current page when you click “Collect current page” or enable auto-collect for a site you explicitly authorized.</td></tr>
+          <tr><td><code>host_permissions</code>: only <code>https://api.deepseek.com/*</code>, <code>https://generativelanguage.googleapis.com/*</code>, <code>https://open.feishu.cn/*</code></td><td>Used only to call the DeepSeek / Gemini default endpoints or the default Feishu webhook when you initiate an action.</td></tr>
+          <tr><td><code>optional_host_permissions</code>: <code>https://*/*</code>, <code>http://*/*</code></td><td>Requested at runtime <strong>per individual origin</strong> only when (1) you configure a custom OpenAI-compatible Base URL or custom Feishu webhook on another domain, or (2) you click “Allow auto-collect for this site”. If you decline, the related feature does not run.</td></tr>
+        </tbody>
+      </table>
+      <p>The extension does not request <code>tabs</code>, <code>cookies</code>, <code>history</code>, <code>webRequest</code>, <code>downloads</code>, or any other permission unrelated to its single purpose, and it does not use remote code.</p>
+
+      <h3>Children</h3>
+      <p>The extension is not directed to children under 13 (or the minimum age required in your jurisdiction) and we do not knowingly collect data from children.</p>
+
+      <h3>Changes to this policy</h3>
+      <p>If this policy changes, we will update the “Last updated” date on this page and, where appropriate, surface the change in the store listing. Material changes to data handling will require renewed affirmative consent in the extension.</p>
+    </section>
+
+    <section class="card" id="contact">
+      <h2>联系我们 / Contact Us</h2>
+      <p>隐私问题请通过 <a href="https://github.com/FuzzyLogic112/cn-lead-harvester/issues">GitHub Issues</a> 反馈。内容公开，请勿附上个人资料、网页记录或密钥。</p>
+<p lang="en">Please use <a href="https://github.com/FuzzyLogic112/cn-lead-harvester/issues">GitHub Issues</a> for privacy questions. Issues are public. Omit personal data, browsing records and secrets.</p>
+</section>
+
+    <footer>© 2026 网页信息整理与 AI 笔记侧边栏 · Web Page Info Organizer &amp; AI Notes Side Panel</footer>
+  </div>
+</body>
+</html>

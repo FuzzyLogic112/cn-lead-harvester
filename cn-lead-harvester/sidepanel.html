@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>网页信息整理与 AI 笔记侧边栏</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <!-- ==================== 数据使用授权（首次使用 / 未同意时显示，不可绕过） ==================== -->
+  <div id="consent-overlay" class="consent-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="consent-title" aria-describedby="consent-desc">
+    <div class="consent-card">
+      <div class="consent-badge">数据使用授权</div>
+      <h2 id="consent-title">使用 AI 清洗与飞书同步前，请先阅读并同意以下说明</h2>
+      <div class="consent-body" id="consent-desc">
+        <p><strong>本扩展只在你的本机整理网页信息。</strong> 只有在你主动点击「测试连接」「增量清洗 / 清洗此条」或「推送到飞书」时，才会把数据发送到你配置的第三方服务：</p>
+        <ul>
+          <li><strong>发送什么：</strong>你主动采集的当前网页标题、网址、正文摘录和页面中提取到的联系方式，以及你在「设置」中填写的个人简介 / 技能背景（仅用于 AI 打分与生成文案）；飞书同步只发送已清洗的线索。不会发送浏览历史、其他标签页或你未采集的页面。</li>
+          <li><strong>发送到哪里：</strong>只发送到你自行选择的 AI 服务商接口（DeepSeek、Google Gemini 或你填写的 OpenAI 兼容 Base URL）和 / 或你填写的飞书 Webhook 地址。扩展开发者不会收到这些数据。</li>
+          <li><strong>API Key 与本地数据：</strong>API Key、线索和设置只保存在本机 <code>chrome.storage.local</code>，不会上传给开发者或任何其他服务器。</li>
+          <li><strong>你可以随时撤回：</strong>在「设置 → 数据与隐私」中可撤回同意。未同意前，AI 清洗、测试连接与飞书推送不可用，本地采集、CSV 导出和复制功能仍可正常使用。</li>
+        </ul>
+      </div>
+      <label class="consent-check">
+        <input type="checkbox" id="consent-checkbox">
+        <span>我已阅读并理解以上说明，同意在我主动操作时，将上述数据发送至我配置的 AI 接口 / 飞书 Webhook。</span>
+      </label>
+      <div class="consent-actions">
+        <button type="button" id="btn-consent-accept" class="btn primary" disabled>同意并继续</button>
+        <button type="button" id="btn-consent-local" class="btn secondary">暂不同意，仅使用本地功能</button>
+      </div>
+      <p class="consent-foot">若暂不同意，数据发送说明会以常驻横幅保留，AI 清洗与飞书推送保持禁用，直到你明确同意为止。</p>
+    </div>
+  </div>
+
+  <div id="app" class="app">
+    <header class="app-header">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="图标" class="brand-icon">
+        <div class="brand-text">
+          <h1>网页信息整理与 AI 笔记侧边栏</h1>
+          <div class="stats-line">
+            <span id="stat-leads">0</span> 条线索 · 已清洗 <span id="stat-cleaned">0</span> · 有联系方式 <span id="stat-contacts">0</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-collect" class="btn primary">采集当前页</button>
+        <label class="switch-inline" title="开启后仅对你明确授权的站点自动整理含联系方式的公开页面">
+          <span class="switch">
+            <input type="checkbox" id="auto-collect-toggle">
+            <span class="slider"></span>
+          </span>
+          <span class="switch-label">自动采集</span>
+        </label>
+      </div>
+      <div id="site-permit-bar" class="site-permit-bar">
+        <span class="site-permit-text">当前站点自动采集：<strong id="site-permit-origin">—</strong> <span id="site-permit-status" class="tag">未允许</span></span>
+        <button id="btn-site-autocollect" class="btn tiny secondary hidden" type="button">允许当前站点自动采集</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="leads" role="tab">线索列表</button>
+      <button class="tab" data-tab="ai" role="tab">AI 清洗与匹配</button>
+      <button class="tab" data-tab="export" role="tab">导出 / 同步</button>
+      <button class="tab" data-tab="settings" role="tab">设置</button>
+    </nav>
+
+    <main class="tab-panels">
+      <!-- ==================== 线索列表 ==================== -->
+      <section id="tab-leads" class="tab-panel active">
+        <div class="toolbar">
+          <input type="search" id="lead-search" class="input search-input" placeholder="搜索标题、公司、联系方式、正文…">
+          <div class="toolbar-row">
+            <select id="lead-site-filter" class="input select">
+              <option value="all">全部站点</option>
+            </select>
+            <select id="lead-sort" class="input select">
+              <option value="newest">最新采集优先</option>
+              <option value="score">匹配分从高到低</option>
+            </select>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="lead-has-contact">
+              <span>仅有联系方式</span>
+            </label>
+          </div>
+        </div>
+        <div id="leads-list" class="card-list"></div>
+        <div id="leads-empty" class="empty-state hidden">
+          <div class="empty-icon">📭</div>
+          <p>还没有线索。打开 V2EX、Boss直聘、小红书、脉脉、猎聘、电鸭、智包、程序员客栈、猿急送或任意网页，点击上方「采集当前页」即可开始。</p>
+        </div>
+      </section>
+
+      <!-- ==================== AI 清洗与匹配 ==================== -->
+      <section id="tab-ai" class="tab-panel">
+        <div class="mode-box">
+          <div class="mode-box-title">清洗模式</div>
+          <div id="mode-switch" class="mode-switch" role="tablist" aria-label="清洗模式">
+            <button type="button" class="mode-btn active" data-mode="job" role="tab">💼 求职 / 招聘</button>
+            <button type="button" class="mode-btn" data-mode="freelance" role="tab">🛠️ 外包 / 接单</button>
+            <button type="button" class="mode-btn" data-mode="trade" role="tab">🌍 外贸 / 商业情报</button>
+          </div>
+          <p id="mode-desc" class="mode-desc"></p>
+          <p class="mode-hint">切换后立即生效，仅影响之后清洗的线索；每条线索会记住自己清洗时的模式，卡片 / CSV / 飞书按对应字段展示。</p>
+        </div>
+
+        <div class="notice" id="ai-config-banner">
+          <div class="notice-text">
+            当前模型：<strong id="ai-provider-summary">未配置</strong>
+          </div>
+          <button id="btn-goto-settings" class="btn small secondary">去设置</button>
+        </div>
+        <div class="profile-preview">
+          <span class="label">个人简介 / 技能背景：</span>
+          <span id="ai-profile-preview" class="profile-text">未填写</span>
+        </div>
+
+        <div class="ai-controls">
+          <button id="btn-ai-run" class="btn primary">增量清洗</button>
+          <button id="btn-ai-stop" class="btn danger hidden">停止</button>
+          <label class="checkbox-inline" title="勾选后会忽略已清洗状态，重新处理全部线索">
+            <input type="checkbox" id="ai-force-rerun">
+            <span>强制重新清洗全部</span>
+          </label>
+        </div>
+        <div id="ai-progress-wrap" class="progress-wrap hidden">
+          <div id="ai-progress-text" class="progress-text"></div>
+          <div class="progress-track"><div id="ai-progress-bar" class="progress-bar"></div></div>
+        </div>
+
+        <div class="toolbar-row">
+          <select id="ai-filter" class="input select">
+            <option value="all">全部线索</option>
+            <option value="cleaned">仅已清洗</option>
+            <option value="high">高分（≥4 分）</option>
+            <option value="pending">未清洗 / 失败</option>
+          </select>
+          <select id="ai-sort" class="input select">
+            <option value="score">匹配分从高到低</option>
+            <option value="newest">最新采集优先</option>
+          </select>
+        </div>
+
+        <div id="ai-list" class="card-list"></div>
+        <div id="ai-empty" class="empty-state hidden">
+          <div class="empty-icon">🤖</div>
+          <p>暂无可显示的线索。先在「设置」里填写个人简介并配置 AI API Key，选好清洗模式后点击「增量清洗」，自动提取对应字段、打分并生成文案。</p>
+        </div>
+      </section>
+
+      <!-- ==================== 导出 / 同步 ==================== -->
+      <section id="tab-export" class="tab-panel">
+        <div class="notice">
+          <div class="notice-text" id="export-summary">暂无数据</div>
+        </div>
+
+        <div class="panel-card">
+          <h2>导出与复制</h2>
+          <p class="hint">CSV 自带 UTF-8 BOM 头，Windows / macOS 的 Excel 直接双击打开中文不乱码。</p>
+          <div class="button-row">
+            <button id="btn-export-csv" class="btn primary">导出 CSV（Excel 兼容）</button>
+            <button id="btn-copy-contacts" class="btn secondary">一键复制所有联系方式</button>
+            <button id="btn-copy-outreach" class="btn secondary">复制全部文案（破冰 / 接单 / 开发信）</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2>飞书同步</h2>
+          <p class="hint" id="feishu-status">尚未配置飞书 Webhook，请到「设置 → 飞书同步」填写。</p>
+          <div class="toolbar-row">
+            <label class="field-label">推送范围
+              <select id="feishu-scope" class="input select">
+                <option value="unpushed">仅未推送过的已清洗线索</option>
+                <option value="all">全部已清洗线索</option>
+              </select>
+            </label>
+            <label class="field-label">匹配分
+              <select id="feishu-min-score" class="input select">
+                <option value="0">不限</option>
+                <option value="3">≥ 3 分</option>
+                <option value="4">≥ 4 分</option>
+              </select>
+            </label>
+          </div>
+          <div class="button-row">
+            <button id="btn-feishu-push" class="btn primary">推送到飞书</button>
+          </div>
+          <div id="feishu-progress" class="progress-text hidden"></div>
+          <details id="feishu-preview-details" class="details">
+            <summary>查看多维表格推送字段示例</summary>
+            <pre id="feishu-preview" class="json-preview"></pre>
+          </details>
+        </div>
+      </section>
+
+      <!-- ==================== 设置 ==================== -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="panel-card">
+          <h2>采集设置</h2>
+          <label class="setting-row">
+            <span>
+              <strong>浏览时自动采集</strong>
+              <small>开启后需逐个站点授权（点击上方「允许当前站点自动采集」或在扩展弹窗中允许），只在你授权的站点自动整理含联系方式的公开页面，未授权站点不会注入任何脚本</small>
+            </span>
+            <span class="switch">
+              <input type="checkbox" id="setting-auto-collect">
+              <span class="slider"></span>
+            </span>
+          </label>
+          <label class="setting-row">
+            <span>
+              <strong>同域名内容去重</strong>
+              <small>同一站点中，标题 / 联系方式 / 正文都相同的页面只保留一条线索</small>
+            </span>
+            <span class="switch">
+              <input type="checkbox" id="setting-domain-dedup">
+              <span class="slider"></span>
+            </span>
+          </label>
+          <label class="setting-row">
+            <span>
+              <strong>深色模式</strong>
+              <small>切换面板的浅色 / 深色外观</small>
+            </span>
+            <span class="switch">
+              <input type="checkbox" id="setting-dark-mode">
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="panel-card">
+          <h2>个人简介 / 技能背景</h2>
+          <p class="hint">AI 会根据这段介绍为每条线索打 1–5 匹配分并生成文案。求职模式可写个人技能与经历；外包接单模式可写擅长方向、可交付案例与报价方式；外贸模式可写我方公司、产品与目标市场。</p>
+          <textarea id="setting-profile" class="input textarea" rows="4" placeholder="例如：熟悉 AI 工具、自动化脚本、浏览器插件开发，Python / JavaScript，可接外包或远程兼职…"></textarea>
+        </div>
+
+        <div class="panel-card">
+          <h2>AI 模型设置</h2>
+          <label class="field-label">服务商
+            <select id="setting-provider" class="input select">
+              <option value="deepseek">DeepSeek（deepseek-chat）</option>
+              <option value="openai">OpenAI 兼容（通义千问 / 智谱 / OpenAI / 中转等）</option>
+              <option value="gemini">Google Gemini（gemini-2.5-flash）</option>
+              <option value="none">不使用 AI</option>
+            </select>
+          </label>
+
+          <div id="provider-deepseek" class="provider-group">
+            <label class="field-label">DeepSeek API Key
+              <input type="password" id="setting-deepseek-key" class="input" autocomplete="off" placeholder="sk-...">
+            </label>
+            <label class="field-label">模型名称
+              <input type="text" id="setting-deepseek-model" class="input" placeholder="deepseek-chat" autocomplete="off">
+            </label>
+            <p class="hint">接口地址固定为 https://api.deepseek.com/v1/chat/completions</p>
+          </div>
+
+          <div id="provider-openai" class="provider-group hidden">
+            <label class="field-label">Base URL
+              <input type="url" id="setting-openai-base" class="input" placeholder="https://api.openai.com/v1" autocomplete="off">
+            </label>
+            <label class="field-label">模型名称
+              <input type="text" id="setting-openai-model" class="input" placeholder="gpt-4o-mini / qwen-plus / glm-4-flash" autocomplete="off">
+            </label>
+            <label class="field-label">API Key
+              <input type="password" id="setting-openai-key" class="input" autocomplete="off" placeholder="sk-...">
+            </label>
+            <p class="hint">Base URL 填到版本号即可，例如 https://dashscope.aliyuncs.com/compatible-mode/v1；插件会自动拼接 /chat/completions。</p>
+          </div>
+
+          <div id="provider-gemini" class="provider-group hidden">
+            <label class="field-label">Gemini API Key
+              <input type="password" id="setting-gemini-key" class="input" autocomplete="off" placeholder="AIza...">
+            </label>
+            <label class="field-label">模型名称
+              <input type="text" id="setting-gemini-model" class="input" placeholder="gemini-2.5-flash" autocomplete="off">
+            </label>
+          </div>
+
+          <div id="provider-none" class="provider-group hidden">
+            <p class="hint">已关闭 AI 功能，仍可正常采集、导出 CSV 和复制联系方式。</p>
+          </div>
+
+          <div class="button-row">
+            <button id="btn-test-ai" class="btn secondary small" type="button">测试连接</button>
+            <span id="ai-test-result" class="test-result"></span>
+          </div>
+          <p class="hint">API Key 仅保存在本机 chrome.storage.local，不会上传到除你所配置的 AI 接口之外的任何服务器。使用自定义 OpenAI 兼容 Base URL 时，保存或测试会按域名请求可选访问权限。</p>
+        </div>
+
+        <div class="panel-card">
+          <h2>飞书同步设置</h2>
+          <label class="field-label">推送方式
+            <select id="setting-feishu-mode" class="input select">
+              <option value="bot">飞书群机器人 Webhook（互动卡片）</option>
+              <option value="bitable">飞书多维表格自动化 Webhook（逐条记录）</option>
+            </select>
+          </label>
+          <label class="field-label">Webhook 地址
+            <input type="url" id="setting-feishu-webhook" class="input" placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/..." autocomplete="off">
+          </label>
+          <p class="hint">群机器人：在飞书群 → 设置 → 群机器人 → 添加「自定义机器人」，复制 Webhook 地址。多维表格：在「自动化 → 当收到 Webhook 请求时」创建流程后复制地址，插件会逐条 POST 中文字段（可在「导出 / 同步」查看字段示例）。</p>
+        </div>
+
+        <div class="button-row sticky-save">
+          <button id="btn-save-settings" class="btn primary" type="button">保存设置</button>
+          <span id="settings-save-hint" class="hint"></span>
+        </div>
+
+        <div class="panel-card">
+          <h2>数据与隐私</h2>
+          <p class="hint">本扩展在你主动操作时，才会将采集到的页面文字、联系方式与你填写的个人简介发送到你配置的 AI 接口 / 飞书 Webhook；API Key 与线索只保存在本机。可随时在下方撤回同意。</p>
+          <p class="hint" id="consent-status">尚未同意数据发送说明。</p>
+          <div class="button-row">
+            <button id="btn-consent-revoke" class="btn secondary small" type="button" disabled>撤回同意</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2>数据管理</h2>
+          <p class="hint" id="settings-stats">暂无数据</p>
+          <div class="button-row">
+            <button id="btn-clear-leads" class="btn danger secondary" type="button">清空全部线索</button>
+          </div>
+        </div>
+
+        <div class="panel-card about">
+          <h2>关于与开源致谢</h2>
+          <p class="hint">本插件基于开源项目 <a href="https://github.com/jeremymartinezq/B2B-Lead-Scraper" target="_blank" rel="noopener">jeremymartinezq/B2B-Lead-Scraper</a>（MIT License）改造，保留其 MIT 许可证与署名；在此之上增加了国内站点正文定位（含智包、程序员客栈、猿急送等外包接单站）、中文联系方式提取、Base64 联系方式解码、三模式 AI 清洗（求职 / 外包 / 外贸）、侧边栏 UI 与飞书同步等功能。</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="consent-banner" class="consent-banner hidden" role="alert">
+    <span>尚未同意数据发送说明：AI 清洗、测试连接与飞书推送已暂停（本地采集与导出仍可使用）。</span>
+    <button type="button" id="btn-consent-open" class="btn tiny primary">查看说明并同意</button>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="lib/extractor.js"></script>
+  <script src="lib/export.js"></script>
+  <script src="lib/ai.js"></script>
+  <script src="lib/store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
