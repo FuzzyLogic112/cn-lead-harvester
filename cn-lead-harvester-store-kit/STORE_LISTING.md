@@ -5,8 +5,8 @@
 | 项目 | 路径 | 说明 |
 | --- | --- | --- |
 | 上传包（zip） | `cn-lead-harvester-store.zip` | `manifest.json` 位于压缩包**根目录**，仅含运行时必需文件 + `LICENSE` + `README.md`，可直接上传 Chrome Web Store 与 Microsoft Edge Add-ons |
-| 隐私政策页 | `cn-lead-harvester-store-kit/privacy-policy.html` | 单文件静态页（中文 + English），部署到任意 HTTPS 静态托管后把 URL 填入商店的 Privacy Policy URL |
-| 重新打包脚本 | `cn-lead-harvester-store-kit/build-store-zip.py` | 修改扩展源码后运行 `python3 build-store-zip.py` 重新生成上传包 |
+| 隐私政策页 | `cn-lead-harvester-store-kit/privacy-policy.html` | 单文件静态页（中文 + English），使用下方 GitHub Pages 链接 |
+| 重新打包脚本 | `cn-lead-harvester-store-kit/build-store-zip.py` | 修改扩展源码后运行 `python cn-lead-harvester-store-kit/build-store-zip.py` 重新生成上传包 |
 | 扩展源码工程 | `cn-lead-harvester/` | 从商店包还原的运行源码 |
 
 - 项目主页 https://github.com/FuzzyLogic112/cn-lead-harvester
@@ -172,10 +172,10 @@
 - [ ] `permissions` 仅 `storage`、`activeTab`、`sidePanel`、`scripting`
 - [ ] `host_permissions` 仅 `https://api.deepseek.com/*`、`https://generativelanguage.googleapis.com/*`、`https://open.feishu.cn/*`
 - [ ] `optional_host_permissions` 为 `https://*/*`、`http://*/*`
-- [ ] `privacy-policy.html` 已部署到公网 HTTPS，并填入商店 Privacy Policy URL
+- [x] `privacy-policy.html` 已部署到公网 HTTPS，并验证 HTTP 200。提交时复制文首链接至 Privacy Policy URL
 - [ ] Chrome Web Store「单一用途说明」「权限正当性说明」「远程代码：否」「数据使用问卷」按本文件第 2–5 节填写
 - [ ] Edge Add-ons 提交时填写相同的权限说明与隐私政策 URL，并上传同一 zip
-- [ ] 上传图标：`icons/icon128.png`（商店图标 128×128）；截图建议准备侧边栏列表页、AI 清洗结果页、同意说明弹窗各 1–3 张（1280×800 或 640×400）
+- [ ] 上传图标：`icons/icon128.png`（商店图标 128×128）；两店共用以下 3 张 1280×800 PNG 截图，使用模拟数据，隐藏密钥、Webhook、真实联系方式和个人标签页。
 - [ ] 在 Chrome 和 Edge 按第 6 节实测。原包未附 npm 测试工程。
 
 ---
@@ -186,3 +186,14 @@
 2. **数据发送明确同意**：侧边栏新增不可绕过的同意遮罩（勾选 + 「同意并继续」，持久化到 `settings.dataConsentAccepted`）与常驻提示横幅；AI 清洗、测试连接、飞书推送统一经 `requireDataConsent()` 门控；设置页提供「撤回同意」。
 3. **商店安全元数据**：名称与描述改为单一用途的「网页信息整理与 AI 笔记侧边栏」定位，不点名具体平台；版本升至 `2.2.0`；新增中英双语隐私政策页与本上架资料包。
 4. **功能保持不变**：三模式（求职 / 外包 / 外贸）、全部国内站点适配器（V2EX、Boss直聘、小红书、脉脉、猎聘、电鸭、微信公众号、智包、程序员客栈、猿急送）、联系方式提取与 Base64 解码、UTF-8 BOM CSV、飞书群机器人与多维表格同步全部保留。
+
+## 9. 两店提交顺序
+
+1. 在 Chrome 和 Edge 分别加载解压后的发布附件，按第 6 节测试，使用干净的浏览器配置截取以下画面。
+   - 首次使用的数据发送同意说明，展示选择按钮。
+   - 示例网页和侧边栏，展示采集后的列表、来源与 CSV 导出入口。
+   - AI 清洗后的模拟记录，展示摘要、匹配评分与生成文案。
+2. 在 [Chrome 开发者后台](https://chrome.google.com/webstore/devconsole/) 和 [Edge 合作伙伴中心](https://partner.microsoft.com/dashboard/microsoftedge/overview) 分别上传发布附件。勿上传 GitHub 自动生成的源码压缩包。
+3. 使用文首的项目、支持与隐私链接。第 1 节为展示文案，第 2–5 节为用途、权限、远程代码和数据披露参考，第 6 节为审核步骤。按实际使用的数据核对问卷后提交。
+4. 使用源码目录下的 icons/icon128.png，上传截图并预览。规格参考 [Chrome](https://developer.chrome.com/docs/webstore/cws-dashboard-listing) 和 [Edge](https://learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/publish/publish-extension)。
+
