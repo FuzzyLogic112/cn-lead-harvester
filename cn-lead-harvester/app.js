@@ -411,6 +411,7 @@
 
   function aiTag(lead) {
     var ai = lead.ai || {};
+    if (lead.aiStale && ai.status === 'cleaned') return el('span', 'tag ai-pending', '待重新清洗');
     if (ai.status === 'cleaned') {
       var score = Number(ai.fitScore) || 0;
       return el('span', 'tag ai-cleaned', '已清洗' + (score ? ' · ' + score + '/5 分' : ''));
@@ -504,8 +505,8 @@
 
   function sortLeadsByScore(list) {
     return list.slice().sort(function (x, y) {
-      var sx = x.ai && x.ai.status === 'cleaned' ? Number(x.ai.fitScore) || 0 : -1;
-      var sy = y.ai && y.ai.status === 'cleaned' ? Number(y.ai.fitScore) || 0 : -1;
+      var sx = Store.isCurrent(x) ? Number(x.ai.fitScore) || 0 : -1;
+      var sy = Store.isCurrent(y) ? Number(y.ai.fitScore) || 0 : -1;
       if (sy !== sx) return sy - sx;
       return String(y.collectedAt || '').localeCompare(String(x.collectedAt || ''));
     });
@@ -637,7 +638,7 @@
     var profile = String(s.profile || '').trim();
     $('ai-profile-preview').textContent = profile || '未填写（请到「设置 → 个人简介 / 技能背景」填写，AI 匹配会更准）';
 
-    var pending = state.leads.filter(function (l) { return !l.ai || l.ai.status !== 'cleaned'; }).length;
+    var pending = state.leads.filter(function (l) { return !Store.isCurrent(l); }).length;
     var runBtn = $('btn-ai-run');
     runBtn.textContent = '增量清洗（' + pending + ' 条待清洗）';
     runBtn.disabled = state.aiRunning;
@@ -651,9 +652,9 @@
     var sort = $('ai-sort').value;
     var filtered = state.leads.filter(function (lead) {
       var ai = lead.ai || {};
-      if (filter === 'cleaned') return ai.status === 'cleaned';
-      if (filter === 'high') return ai.status === 'cleaned' && Number(ai.fitScore) >= 4;
-      if (filter === 'pending') return ai.status !== 'cleaned';
+      if (filter === 'cleaned') return Store.isCurrent(lead);
+      if (filter === 'high') return Store.isCurrent(lead) && Number(ai.fitScore) >= 4;
+      if (filter === 'pending') return !Store.isCurrent(lead);
       return true;
     });
     if (sort === 'score') filtered = sortLeadsByScore(filtered);
@@ -787,7 +788,7 @@
       targets = single ? [single] : [];
     } else {
       targets = state.leads.filter(function (l) {
-        return force ? true : (!l.ai || l.ai.status !== 'cleaned');
+        return force || !Store.isCurrent(l);
       });
     }
     if (!targets.length) {
@@ -813,6 +814,7 @@
     var done = 0;
     var ok = 0;
     var failed = 0;
+    var skipped = 0;
     var index = 0;
 
     function finish() {
@@ -822,7 +824,7 @@
       $('ai-progress-wrap').classList.add('hidden');
       return refreshState().then(function () {
         renderAll();
-        showToast('清洗完成：成功 ' + ok + ' 条' + (failed ? '，失败 ' + failed + ' 条' : '') + (wasAborted ? '（已中止）' : ''), 4200);
+        showToast('清洗完成：成功 ' + ok + ' 条' + (failed ? '，失败 ' + failed + ' 条' : '') + (skipped ? '，已更新或删除，跳过 ' + skipped + ' 条' : '') + (wasAborted ? '（已中止）' : ''), 4200);
       });
     }
 
@@ -831,8 +833,10 @@
       var lead = targets[index];
       setAIProgress(done, total, '正在清洗（' + (done + 1) + '/' + total + '）：' + (lead.title || '').slice(0, 26));
       return AI.cleanLead(settings, lead).then(function (result) {
-        ok++;
-        return Store.setLeadAI(lead.id, result);
+        return Store.setLeadAI(lead.id, result, lead.fingerprint).then(function (saved) {
+          if (saved) ok++;
+          else skipped++;
+        });
       }, function (err) {
         failed++;
         var prev = (lead.ai && lead.ai.status === 'cleaned') ? lead.ai : {};
@@ -845,7 +849,7 @@
         if (err && (err.status === 401 || err.status === 403 || err.status === 402)) {
           state.aiAbort = true;
         }
-        return Store.setLeadAI(lead.id, failure);
+        return Store.setLeadAI(lead.id, failure, lead.fingerprint);
       }).then(function () {
         done++;
         index++;
@@ -974,7 +978,7 @@
     var scope = $('feishu-scope').value;
     var minScore = Number($('feishu-min-score').value) || 0;
     var targets = state.leads.filter(function (l) {
-      if (!l.ai || l.ai.status !== 'cleaned') return false;
+      if (!Store.isCurrent(l)) return false;
       if (scope === 'unpushed' && l.feishuPushedAt) return false;
       if (minScore > 0 && Number(l.ai.fitScore || 0) < minScore) return false;
       return true;
