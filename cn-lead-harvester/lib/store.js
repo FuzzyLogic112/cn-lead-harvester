@@ -152,11 +152,12 @@
     return { action: 'added', lead: incoming };
   }
 
-  async function setLeadAI(id, ai) {
+  async function setLeadAI(id, ai, expectedFingerprint) {
     var data = await storageGet(['leads']);
     var leads = Array.isArray(data.leads) ? data.leads : [];
     for (var i = 0; i < leads.length; i++) {
       if (leads[i].id === id) {
+        if (expectedFingerprint !== undefined && leads[i].fingerprint !== expectedFingerprint) return null;
         leads[i].ai = ai || { status: 'uncleaned' };
         if (ai && ai.status === 'cleaned') leads[i].aiStale = false;
         leads[i].updatedAt = new Date().toISOString();
@@ -243,13 +244,17 @@
     return false;
   }
 
+  function isCurrent(lead) {
+    return Boolean(lead.ai && lead.ai.status === 'cleaned' && !lead.aiStale);
+  }
+
   function getStats(leads) {
     var list = Array.isArray(leads) ? leads : [];
     var stats = { total: list.length, withContacts: 0, cleaned: 0, pending: 0, errors: 0, pushed: 0 };
     list.forEach(function (lead) {
       if (Extractor.hasAnyContacts(lead.contacts)) stats.withContacts++;
       var status = lead.ai && lead.ai.status;
-      if (status === 'cleaned') stats.cleaned++;
+      if (isCurrent(lead)) stats.cleaned++;
       else if (status === 'error') stats.errors++;
       else stats.pending++;
       if (lead.feishuPushedAt) stats.pushed++;
@@ -313,6 +318,7 @@
     markFeishuPushed: markFeishuPushed,
     deleteLead: deleteLead,
     clearLeads: clearLeads,
+    isCurrent: isCurrent,
     getStats: getStats,
     isDataConsentAccepted: isDataConsentAccepted,
     normalizeOrigin: normalizeOrigin,

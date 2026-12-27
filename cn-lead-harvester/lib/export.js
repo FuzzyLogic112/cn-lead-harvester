@@ -133,7 +133,7 @@
       a.fitScore == null ? '' : String(a.fitScore),
       a.reason || '',
       a.outreach || '',
-      aiStatusLabel(a),
+      lead.aiStale && a.status === 'cleaned' ? '待重新清洗' : aiStatusLabel(a),
       a.cleanedAt || '',
       String(lead.contentText || '').replace(/\s+/g, ' ').slice(0, 200)
     ];
